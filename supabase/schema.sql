@@ -212,11 +212,11 @@ as $$ select coalesce(public.current_user_role() in ('admin','instructor'), fals
 
 create or replace function public.is_admin()
 returns boolean language sql stable security definer set search_path = public
-as $ select coalesce(public.current_user_role() = 'admin', false) $;
+as $func$ select coalesce(public.current_user_role() = 'admin', false) $func$;
 
 create or replace function public.current_user_status()
 returns text language sql stable security definer set search_path = public
-as $ select status from public.profiles where id = auth.uid() $;
+as $func$ select status from public.profiles where id = auth.uid() $func$;
 
 create or replace function public.has_active_enrollment(target_course uuid)
 returns boolean language sql stable security definer set search_path = public
