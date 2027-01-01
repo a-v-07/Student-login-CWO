@@ -80,7 +80,7 @@ async function recordAttempt(env, key) {
   return Number(row?.count || 0) >= 10;
 }
 async function login(request, env) {
-  if (!env.DB || !env.ADMIN_USERNAME || !env.ADMIN_PASSWORD_HASH || !env.SESSION_SECRET) {
+  if (!env.DB || !env.ADMIN_USERNAME || !env.ADMIN_PASSWORD_HASH) {
     return fail("Authentication service is not configured yet.", 503);
   }
   let body;
