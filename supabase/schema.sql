@@ -316,7 +316,10 @@ create policy "quiz questions staff only" on public.quiz_questions for all to au
 drop policy if exists "quiz attempts own or staff" on public.quiz_attempts;
 create policy "quiz attempts own or staff" on public.quiz_attempts for select to authenticated using (user_id=auth.uid() or public.is_staff());
 drop policy if exists "quiz attempts own insert" on public.quiz_attempts;
-create policy "quiz attempts own insert" on public.quiz_attempts for insert to authenticated with check (user_id=auth.uid() and public.has_active_enrollment((select q.course_id from public.quizzes q where q.id=quiz_id)));
+drop policy if exists "quiz attempts staff insert" on public.quiz_attempts;
+create policy "quiz attempts staff insert" on public.quiz_attempts for insert to authenticated with check (public.is_staff());
+-- Learner attempts are inserted by the grade-quiz Edge Function using the server-side service role.
+-- This prevents clients from submitting fabricated scores or pass flags.
 
 drop policy if exists "assignments read published enrolled staff" on public.assignments;
 create policy "assignments read published enrolled staff" on public.assignments for select to authenticated using (public.is_staff() or (published and public.has_active_enrollment(course_id)));
