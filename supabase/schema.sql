@@ -330,7 +330,7 @@ create policy "submissions own or staff read" on public.submissions for select t
 drop policy if exists "learners submit own work" on public.submissions;
 create policy "learners submit own work" on public.submissions for insert to authenticated with check (user_id=auth.uid() and exists(select 1 from public.assignments a where a.id=assignment_id and public.has_active_enrollment(a.course_id)));
 drop policy if exists "learners update own unreviewed submission" on public.submissions;
-create policy "learners update own unreviewed submission" on public.submissions for update to authenticated using (user_id=auth.uid() and status='submitted') with check (user_id=auth.uid() and status='submitted');
+-- Learners may submit once; reviewed scores and feedback are changed by staff only.
 drop policy if exists "staff review submissions" on public.submissions;
 create policy "staff review submissions" on public.submissions for update to authenticated using (public.is_staff()) with check (public.is_staff());
 
