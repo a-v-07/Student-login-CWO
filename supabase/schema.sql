@@ -238,7 +238,7 @@ create trigger on_auth_user_created after insert on auth.users
 for each row execute procedure public.handle_new_user();
 
 create or replace function public.touch_updated_at()
-returns trigger language plpgsql as $$ begin new.updated_at = now(); return new; end $$;
+returns trigger language plpgsql set search_path = public as $ begin new.updated_at = now(); return new; end $;
 drop trigger if exists profiles_touch_updated_at on public.profiles;
 create trigger profiles_touch_updated_at before update on public.profiles for each row execute procedure public.touch_updated_at();
 drop trigger if exists courses_touch_updated_at on public.courses;
@@ -375,23 +375,6 @@ create policy "staff insert audit logs" on public.audit_logs for insert to authe
 -- * Use signed/expiring media URLs for private videos/PDFs; never assume hiding a URL protects content.
 
 
--- Public certificate verification view exposes only intentional verification fields.
--- The underlying certificates table remains protected by RLS.
-create or replace view public.public_certificate_verification as
-select cert.verification_code, cert.title, cert.issued_at,
-       coalesce(nullif(prof.full_name,''),'CWO learner') as recipient_name,
-       course.title as course_title
-from public.certificates cert
-join public.profiles prof on prof.id=cert.user_id
-join public.courses course on course.id=cert.course_id;
-grant select on public.public_certificate_verification to anon, authenticated;
+-- Public certificate verification is handled by the verify-certificate Edge Function.
 
-
--- Learners may read quiz prompts/options for published quizzes when enrolled,
--- but never the correct_option or answer explanations. Grading remains server-side.
-create or replace view public.quiz_question_prompts as
-select qq.id, qq.quiz_id, qq.prompt, qq.options, qq.sort_order
-from public.quiz_questions qq
-join public.quizzes q on q.id=qq.quiz_id
-where q.published = true and (public.has_active_enrollment(q.course_id) or public.is_staff());
-grant select on public.quiz_question_prompts to authenticated;
+-- Quiz prompts must be served through an authenticated server-side function; do not expose answer keys through a view.
