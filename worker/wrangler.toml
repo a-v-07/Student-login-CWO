@@ -1,0 +1,14 @@
+name = "cwo-student-hub-auth"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cwo-student-hub"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+# Set these as Cloudflare Worker secrets, never in this file or GitHub:
+# ADMIN_USERNAME
+# ADMIN_PASSWORD_HASH
+# SESSION_SECRET
+# Optional: DUMMY_PASSWORD_HASH (a valid-looking PBKDF2 salt:hash for timing consistency)
