@@ -25,7 +25,6 @@ This is backend code, **not a deployed or production-verified service**. The exi
 5. Add the following **Worker secrets** in Cloudflare Settings → Variables and Secrets:
    - `ADMIN_USERNAME`: choose your admin username.
    - `ADMIN_PASSWORD_HASH`: generated hash in the format `saltHex:hashHex` using the helper below.
-   - `SESSION_SECRET`: a long random secret (at least 32 random bytes, hex-encoded).
 6. Configure the Worker API under the same origin as the portal, or set up a deliberate same-origin route. The cookie is Secure and will not work on plain HTTP.
 7. Test login, logout, inactive accounts, rate limiting, and admin-only access before connecting real users.
 
