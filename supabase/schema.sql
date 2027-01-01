@@ -267,7 +267,7 @@ alter table public.audit_logs enable row level security;
 drop policy if exists "profiles read own or admin" on public.profiles;
 create policy "profiles read own or admin" on public.profiles for select to authenticated using (id=auth.uid() or public.is_admin());
 drop policy if exists "profiles update own name" on public.profiles;
-create policy "profiles update own name" on public.profiles for update to authenticated using (id=auth.uid()) with check (id=auth.uid() and role=public.current_user_role() and status=public.current_user_status());
+-- Profile role/status changes are admin-only. A separate, narrowly scoped profile-edit function can be added later.
 drop policy if exists "profiles admin manage" on public.profiles;
 create policy "profiles admin manage" on public.profiles for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
@@ -282,11 +282,11 @@ drop policy if exists "courses admin delete" on public.courses;
 create policy "courses admin delete" on public.courses for delete to authenticated using (public.is_admin());
 
 drop policy if exists "modules read published course" on public.modules;
-create policy "modules read published course" on public.modules for select to anon,authenticated using ((published and exists(select 1 from public.courses c where c.id=course_id and c.published)) or public.is_staff() or public.has_active_enrollment(course_id));
+create policy "modules read published course" on public.modules for select to anon,authenticated using ((published and exists(select 1 from public.courses c where c.id=course_id and c.published)) or public.is_staff() or (published and public.has_active_enrollment(course_id)));
 drop policy if exists "modules staff manage" on public.modules;
 create policy "modules staff manage" on public.modules for all to authenticated using (public.is_staff()) with check (public.is_staff());
 drop policy if exists "lessons read published course" on public.lessons;
-create policy "lessons read published course" on public.lessons for select to anon,authenticated using ((published and exists(select 1 from public.modules m join public.courses c on c.id=m.course_id where m.id=module_id and m.published and c.published)) or public.is_staff() or exists(select 1 from public.modules m where m.id=module_id and public.has_active_enrollment(m.course_id)));
+create policy "lessons read published course" on public.lessons for select to anon,authenticated using ((published and exists(select 1 from public.modules m join public.courses c on c.id=m.course_id where m.id=module_id and m.published and c.published)) or public.is_staff() or (published and exists(select 1 from public.modules m where m.id=module_id and m.published and public.has_active_enrollment(m.course_id))));
 drop policy if exists "lessons staff manage" on public.lessons;
 create policy "lessons staff manage" on public.lessons for all to authenticated using (public.is_staff()) with check (public.is_staff());
 
@@ -335,7 +335,7 @@ drop policy if exists "staff review submissions" on public.submissions;
 create policy "staff review submissions" on public.submissions for update to authenticated using (public.is_staff()) with check (public.is_staff());
 
 drop policy if exists "resources read published or staff" on public.resources;
-create policy "resources read published or staff" on public.resources for select to anon,authenticated using (published or public.is_staff() or (course_id is not null and public.has_active_enrollment(course_id)));
+create policy "resources read published or staff" on public.resources for select to anon,authenticated using (published or public.is_staff() or (published and course_id is not null and public.has_active_enrollment(course_id)));
 drop policy if exists "resources staff manage" on public.resources;
 create policy "resources staff manage" on public.resources for all to authenticated using (public.is_staff()) with check (public.is_staff());
 drop policy if exists "sessions read published or staff" on public.live_sessions;
