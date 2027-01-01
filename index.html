@@ -24,7 +24,7 @@
 </div>
 <script>
 /* Configuration is intentionally public-only. Never put a Supabase service-role key here. */
-const CONFIG={url:localStorage.getItem('cwo_supabase_url')||'',key:localStorage.getItem('cwo_supabase_anon')||''};
+const CONFIG={url:localStorage.getItem('cwo_supabase_url')||'https://pmdmoxzahpumhxehtymz.supabase.co',key:localStorage.getItem('cwo_supabase_anon')||'sb_publishable_DTerslLoVANM51zYPQjiiQ_vBXmvfgI'};
 let db=null,user=null,profile=null,view='dashboard',courses=[],enrollments=[],myProgress=[],announcements=[],sessions=[],resources=[],assignments=[],quizzes=[],certificates=[],members=[],activeCourse=null;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
