@@ -212,7 +212,11 @@ as $$ select coalesce(public.current_user_role() in ('admin','instructor'), fals
 
 create or replace function public.is_admin()
 returns boolean language sql stable security definer set search_path = public
-as $$ select coalesce(public.current_user_role() = 'admin', false) $$;
+as $ select coalesce(public.current_user_role() = 'admin', false) $;
+
+create or replace function public.current_user_status()
+returns text language sql stable security definer set search_path = public
+as $ select status from public.profiles where id = auth.uid() $;
 
 create or replace function public.has_active_enrollment(target_course uuid)
 returns boolean language sql stable security definer set search_path = public
@@ -263,7 +267,7 @@ alter table public.audit_logs enable row level security;
 drop policy if exists "profiles read own or admin" on public.profiles;
 create policy "profiles read own or admin" on public.profiles for select to authenticated using (id=auth.uid() or public.is_admin());
 drop policy if exists "profiles update own name" on public.profiles;
-create policy "profiles update own name" on public.profiles for update to authenticated using (id=auth.uid()) with check (id=auth.uid() and role=public.current_user_role() and status=(select p.status from public.profiles p where p.id=auth.uid()));
+create policy "profiles update own name" on public.profiles for update to authenticated using (id=auth.uid()) with check (id=auth.uid() and role=public.current_user_role() and status=public.current_user_status());
 drop policy if exists "profiles admin manage" on public.profiles;
 create policy "profiles admin manage" on public.profiles for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
@@ -366,3 +370,15 @@ create policy "staff insert audit logs" on public.audit_logs for insert to authe
 -- * Quizzes are intentionally conservative: question answer keys are staff-only. Add server-side grading (Edge Function) before enabling learner quiz-taking.
 -- * Invitations table stores token hashes, not raw invite codes. Generate/validate invitation tokens on a trusted server function.
 -- * Use signed/expiring media URLs for private videos/PDFs; never assume hiding a URL protects content.
+
+
+-- Public certificate verification view exposes only intentional verification fields.
+-- The underlying certificates table remains protected by RLS.
+create or replace view public.public_certificate_verification as
+select cert.verification_code, cert.title, cert.issued_at,
+       coalesce(nullif(prof.full_name,''),'CWO learner') as recipient_name,
+       course.title as course_title
+from public.certificates cert
+join public.profiles prof on prof.id=cert.user_id
+join public.courses course on course.id=cert.course_id;
+grant select on public.public_certificate_verification to anon, authenticated;
