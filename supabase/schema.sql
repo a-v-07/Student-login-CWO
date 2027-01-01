@@ -378,3 +378,10 @@ create policy "staff insert audit logs" on public.audit_logs for insert to authe
 -- Public certificate verification is handled by the verify-certificate Edge Function.
 
 -- Quiz prompts must be served through an authenticated server-side function; do not expose answer keys through a view.
+
+
+-- Restrict helper/trigger functions from direct PostgREST RPC invocation.
+revoke execute on function public.current_user_role() from public, anon, authenticated;
+revoke execute on function public.current_user_status() from public, anon, authenticated;
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+revoke execute on function public.touch_updated_at() from public, anon, authenticated;
