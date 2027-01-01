@@ -123,7 +123,7 @@ create policy "members read published assignments" on public.internship_assignme
 using (
   public.is_staff() or (published and exists (
     select 1 from public.internship_batch_members m
-    where m.batch_id = batch_id and m.user_id = auth.uid() and m.status = 'active'
+    where m.batch_id = internship_assignments.batch_id and m.user_id = auth.uid() and m.status = 'active'
   ))
 );
 drop policy if exists "staff manage internship assignments" on public.internship_assignments;
@@ -139,7 +139,7 @@ with check (
   user_id = auth.uid() and exists (
     select 1 from public.internship_assignments a
     join public.internship_batch_members m on m.batch_id = a.batch_id
-    where a.id = assignment_id and a.published and m.user_id = auth.uid() and m.status = 'active'
+    where a.id = internship_submissions.assignment_id and a.published and m.user_id = auth.uid() and m.status = 'active'
   )
 );
 drop policy if exists "staff review internship submissions" on public.internship_submissions;
