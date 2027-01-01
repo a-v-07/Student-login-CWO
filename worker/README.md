@@ -33,7 +33,7 @@ This is backend code, **not a deployed or production-verified service**. The exi
 Requires Node.js. Run this locally in a trusted terminal; never paste the password into chat or commit it to GitHub.
 
 ```bash
-node --input-type=module -e 'import {pbkdf2Sync,randomBytes} from "node:crypto"; import {readline} from "node:readline/promises"; import {stdin,stdout} from "node:process"; const rl=readline({input:stdin,output:stdout}); const p=await rl.question("Admin password (12+ characters): "); rl.close(); if(p.length<12) throw Error("Use at least 12 characters"); const s=randomBytes(16); console.log(s.toString("hex")+":"+pbkdf2Sync(p,s,310000,32,"sha256").toString("hex"));'
+node --input-type=module -e 'import {pbkdf2Sync,randomBytes} from "node:crypto"; import {createInterface} from "node:readline/promises"; import {stdin,stdout} from "node:process"; const rl=createInterface({input:stdin,output:stdout}); const p=await rl.question("Admin password (12+ characters): "); rl.close(); if(p.length<12) throw Error("Use at least 12 characters"); const s=randomBytes(16); console.log(s.toString("hex")+":"+pbkdf2Sync(p,s,310000,32,"sha256").toString("hex"));'
 ```
 
 Paste only the generated hash into the Cloudflare **Worker secret** named `ADMIN_PASSWORD_HASH`; do not save it in this repository. Choose a unique password and keep it in a password manager.
