@@ -385,3 +385,13 @@ from public.certificates cert
 join public.profiles prof on prof.id=cert.user_id
 join public.courses course on course.id=cert.course_id;
 grant select on public.public_certificate_verification to anon, authenticated;
+
+
+-- Learners may read quiz prompts/options for published quizzes when enrolled,
+-- but never the correct_option or answer explanations. Grading remains server-side.
+create or replace view public.quiz_question_prompts as
+select qq.id, qq.quiz_id, qq.prompt, qq.options, qq.sort_order
+from public.quiz_questions qq
+join public.quizzes q on q.id=qq.quiz_id
+where q.published = true and (public.has_active_enrollment(q.course_id) or public.is_staff());
+grant select on public.quiz_question_prompts to authenticated;
